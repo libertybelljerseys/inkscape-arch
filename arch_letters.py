@@ -17,24 +17,32 @@ class ArchLetters(inkex.EffectExtension):
         pars.add_argument("--baseline", type=inkex.Boolean, default=True)
 
     def effect(self):
-        els = [p for s in self.svg.selection for p in s.descendants().filter(inkex.PathElement)]
-        if not els:
-            raise inkex.AbortExtension("Select a group of paths (or the paths themselves).")
+        sel = list(self.svg.selection.values())
+        # a letter = one child of the selected group (or one selected item); it may hold
+        # several paths (outline + fill) that must move together
+        if len(sel) == 1 and isinstance(sel[0], inkex.Group):
+            sel = [c for c in sel[0] if isinstance(c, inkex.ShapeElement)]
+        units = []
+        for u in sel:
+            parts = [(e, e.path.transform(e.composed_transform()))
+                     for e in u.descendants().filter(inkex.PathElement)]
+            if parts:
+                bb = sum((p.bounding_box() for _, p in parts[1:]), parts[0][1].bounding_box())
+                units.append((parts, bb))
+        if not units:
+            raise inkex.AbortExtension("Select a group of letters (each letter a path or group).")
+        units.sort(key=lambda u: u[1].left)
         mm = self.svg.unittouu("1mm")
-        items = sorted(
-            ((e, e.path.transform(e.composed_transform())) for e in els),
-            key=lambda t: t[1].bounding_box().left,
-        )
-        base = max(p.bounding_box().bottom for _, p in items)
+        base = max(bb.bottom for _, bb in units)
 
         # 1+2: butt each letter against the previous one, plus spacing
-        cursor = items[0][1].bounding_box().left
-        laid = []
-        for e, p in items:
-            bb = p.bounding_box()
+        cursor = units[0][1].left
+        laid = []  # (element, path) for every path, letters moved as a whole
+        for parts, bb in units:
             dx = cursor - bb.left
             dy = base - bb.bottom if self.options.baseline else 0
-            laid.append((e, p.transform(Transform(translate=(dx, dy)))))
+            t = Transform(translate=(dx, dy))
+            laid += [(e, p.transform(t)) for e, p in parts]
             cursor = bb.right + dx + self.options.spacing * mm
 
         # 3-5: vertical-only arch: each point drops by the circle's sagitta at its x
