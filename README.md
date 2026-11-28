@@ -18,7 +18,7 @@ Copy (or symlink) `arch_letters.inx` and `arch_letters.py` into Inkscape's user 
    - **Align letters to common baseline** – bottom-aligns all letters.
 
 ## What it does
-1. Sorts letters left to right and butts each one's left edge against the previous one's right edge.
+1. Sorts letters left to right and slides each one left until its outline touches the previous letter's outline (so an A and a Y tuck together), not just the bounding boxes.
 2. Adds the spacing gap between each letter.
 3. Arches the whole group: every point keeps its x and drops by the circle's height at that x, so
    verticals stay vertical and nothing is stretched. The group's centre stays put.
