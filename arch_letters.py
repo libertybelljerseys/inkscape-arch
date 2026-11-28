@@ -40,7 +40,7 @@ class ArchLetters(inkex.EffectExtension):
     def add_arguments(self, pars):
         pars.add_argument("--spacing", type=float, default=0)
         pars.add_argument("--radius", type=float, default=200)
-        pars.add_argument("--baseline", type=inkex.Boolean, default=True)
+        pars.add_argument("--align", type=inkex.Boolean, default=True)
 
     def effect(self):
         sel = list(self.svg.selection.values())
@@ -59,13 +59,13 @@ class ArchLetters(inkex.EffectExtension):
             raise inkex.AbortExtension("Select a group of letters (each letter a path or group).")
         units.sort(key=lambda u: u[1].left)
         mm = self.svg.unittouu("1mm")
-        base = max(bb.bottom for _, bb in units)
+        mid = sum((bb.top + bb.bottom) / 2 for _, bb in units) / len(units)  # common center line
 
         # 1+2: slide each letter left until its outline touches the previous letter's
         # outline (not just its bounding box), plus spacing
         lowered = []
         for parts, bb in units:
-            dy = base - bb.bottom if self.options.baseline else 0
+            dy = mid - (bb.top + bb.bottom) / 2 if self.options.align else 0
             t = Transform(translate=(0, dy))
             lowered.append(([(e, p.transform(t)) for e, p in parts], bb.top + dy, bb.bottom + dy, bb))
         y0 = min(u[1] for u in lowered)

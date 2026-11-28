@@ -15,7 +15,7 @@ Copy (or symlink) `arch_letters.inx` and `arch_letters.py` into Inkscape's user 
 3. Run **Extensions → Text → Arch Letters** and set:
    - **Letter spacing (mm)** – gap between neighbouring letters (negative overlaps them).
    - **Arch radius (mm)** – radius of the arch; `0` = no arch (just pack and space). Must be larger than half the text width.
-   - **Align letters to common baseline** – bottom-aligns all letters.
+   - **Align letters on vertical center** – centers every letter on a common line (so letters with overshoot, like O or S, don't sit off the others).
 
 ## What it does
 1. Sorts letters left to right and slides each one left until its outline touches the previous letter's outline (so an A and a Y tuck together), not just the bounding boxes.

@@ -4,7 +4,7 @@
   <id>com.libertybell.arch_letters</id>
   <param name="spacing" type="float" min="-100" max="100" precision="2" gui-text="Letter spacing (mm)">0</param>
   <param name="radius" type="float" min="0" max="10000" precision="1" gui-text="Arch radius (mm, 0 = flat)">200</param>
-  <param name="baseline" type="bool" gui-text="Align letters to common baseline">true</param>
+  <param name="align" type="bool" gui-text="Align letters on vertical center">true</param>
   <effect>
     <object-type>all</object-type>
     <effects-menu><submenu name="Text"/></effects-menu>
